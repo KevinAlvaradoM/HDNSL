@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Horarios Escolares</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Iconos de Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="bi bi-clock-history"></i> Horarios IE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="index.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/ubicar-docente.html">Ubicar Docente</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/por-curso.html">Por Curso</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/por-docente.html">Por Docente</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/por-grado.html">Por Grado</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Reloj Digital -->
+    <div class="container my-5 text-center">
+        <div id="reloj" class="display-1 fw-bold text-primary"></div>
+        <p class="text-muted">Hora actual</p>
+    </div>
+
+    <!-- Sección de Cards -->
+    <div class="container mb-5">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 justify-content-center">
+
+            <!-- Card: Ubicar Docente -->
+            <div class="col">
+                <a href="pages/ubicar-docente.html" class="text-decoration-none">
+                    <div class="card h-100 text-center shadow-sm hover-card">
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <div class="fs-1 mb-3">🔍</div>
+                            <h5 class="card-title">Ubicar Docente</h5>
+                            <p class="card-text text-muted small">Encuentra dónde está un docente ahora</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card: Por Curso -->
+            <div class="col">
+                <a href="pages/por-curso.html" class="text-decoration-none">
+                    <div class="card h-100 text-center shadow-sm hover-card">
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <div class="fs-1 mb-3">📚</div>
+                            <h5 class="card-title">Vista por Curso</h5>
+                            <p class="card-text text-muted small">Horarios completos por asignatura</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card: Por Docente -->
+            <div class="col">
+                <a href="pages/por-docente.html" class="text-decoration-none">
+                    <div class="card h-100 text-center shadow-sm hover-card">
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <div class="fs-1 mb-3">👨🏽‍🏫</div>
+                            <h5 class="card-title">Vista por Docente</h5>
+                            <p class="card-text text-muted small">Clases asignadas a cada profesor</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card: Por Grado y Sección -->
+            <div class="col">
+                <a href="pages/por-grado.html" class="text-decoration-none">
+                    <div class="card h-100 text-center shadow-sm hover-card">
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <div class="fs-1 mb-3">🗿</div>
+                            <h5 class="card-title">Por Grado y Sección</h5>
+                            <p class="card-text text-muted small">Horario completo de cada salón</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript personalizado -->
+    <script src="js/script.js"></script>
+</body>
+
+</html>
