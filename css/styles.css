@@ -36,3 +36,17 @@ body {
 .navbar-brand {
     font-size: 1.4rem;
 }
+
+.sortable {
+    user-select: none;
+}
+
+.sort-icon {
+    margin-left: 5px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.sortable:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}

@@ -139,82 +139,137 @@ async function cargarVistaPorCurso() {
     selectDia.addEventListener('change', filtrar);
 }
 
-// === VISTA: POR DOCENTE ===
+// === VISTA: POR DOCENTE (con ordenamiento) ===
 async function cargarVistaPorDocente() {
-    const data = await cargarDatos();
-    if (!data) return;
+  const data = await cargarDatos();
+  if (!data) return;
 
-    const selectDocente = document.getElementById('select-docente');
-    const tabla = document.getElementById('tabla-docente');
-    const tbody = tabla?.querySelector('tbody');
-    const sinResultados = document.getElementById('sin-resultados');
+  const selectDocente = document.getElementById('select-docente');
+  const tabla = document.getElementById('tabla-docente');
+  const tbody = tabla?.querySelector('tbody');
+  const sinResultados = document.getElementById('sin-resultados');
 
-    if (!selectDocente || !tbody) return;
+  if (!selectDocente || !tbody) return;
 
-    // Extraer docentes únicos
-    const docentesSet = new Set();
-    Object.values(data).flat().forEach(item => {
-        if (item.docente && item.docente.trim() !== '' &&
-            item.curso !== 'RECESO' && item.curso !== 'ALMUERZO') {
-            docentesSet.add(item.docente.trim());
-        }
+  // Extraer docentes únicos
+  const docentesSet = new Set();
+  Object.values(data).flat().forEach(item => {
+    if (item.docente && item.docente.trim() !== '' && 
+        item.curso !== 'RECESO' && item.curso !== 'ALMUERZO') {
+      docentesSet.add(item.docente.trim());
+    }
+  });
+
+  selectDocente.innerHTML = '<option value="">Seleccionar docente...</option>';
+  [...docentesSet].sort().forEach(docente => {
+    const option = document.createElement('option');
+    option.value = docente;
+    option.textContent = docente;
+    selectDocente.appendChild(option);
+  });
+
+  // Estado de orden
+  let ordenActual = { campo: null, asc: true };
+
+  // Función para ordenar
+  function ordenarYRenderizar(horarios) {
+    if (!ordenActual.campo) return horarios;
+
+    const ordenDias = { 'Lunes': 1, 'Martes': 2, 'Miércoles': 3, 'Jueves': 4, 'Viernes': 5 };
+
+    return [...horarios].sort((a, b) => {
+      let valA, valB;
+
+      if (ordenActual.campo === 'dia') {
+        valA = ordenDias[a.dia] || 99;
+        valB = ordenDias[b.dia] || 99;
+      } else if (ordenActual.campo === 'gradoSeccion') {
+        valA = a.grado + a.seccion;
+        valB = b.grado + b.seccion;
+      }
+
+      if (valA < valB) return ordenActual.asc ? -1 : 1;
+      if (valA > valB) return ordenActual.asc ? 1 : -1;
+      return 0;
     });
+  }
 
-    // Llenar dropdown
-    selectDocente.innerHTML = '<option value="">Seleccionar docente...</option>';
-    [...docentesSet].sort().forEach(docente => {
-        const option = document.createElement('option');
-        option.value = docente;
-        option.textContent = docente;
-        selectDocente.appendChild(option);
-    });
+  // Función principal de filtrado
+  function filtrar() {
+    const docente = selectDocente.value;
+    if (!docente) {
+      tabla.classList.add('d-none');
+      sinResultados.classList.remove('d-none');
+      return;
+    }
 
-    // Función de filtrado
-    function filtrar() {
-        const docente = selectDocente.value;
-        if (!docente) {
-            tabla.classList.add('d-none');
-            sinResultados.classList.remove('d-none');
-            return;
-        }
+    const todos = [
+      ...(data['lunes_miercoles_viernes'] || []),
+      ...(data['martes_jueves'] || [])
+    ];
 
-        // Buscar en ambos bloques
-        const todos = [
-            ...(data['lunes_miercoles_viernes'] || []),
-            ...(data['martes_jueves'] || [])
-        ];
+    let horarios = todos.filter(item =>
+      item.docente === docente &&
+      item.curso !== 'RECESO' &&
+      item.curso !== 'ALMUERZO'
+    );
 
-        const horarios = todos.filter(item =>
-            item.docente === docente &&
-            item.curso !== 'RECESO' &&
-            item.curso !== 'ALMUERZO'
-        );
+    // Aplicar orden
+    horarios = ordenarYRenderizar(horarios);
 
-        tbody.innerHTML = '';
-        if (horarios.length === 0) {
-            tabla.classList.add('d-none');
-            sinResultados.textContent = `No se encontraron clases para ${docente}.`;
-            sinResultados.classList.remove('d-none');
-            return;
-        }
+    tbody.innerHTML = '';
+    if (horarios.length === 0) {
+      tabla.classList.add('d-none');
+      sinResultados.textContent = `No se encontraron clases para ${docente}.`;
+      sinResultados.classList.remove('d-none');
+      return;
+    }
 
-        sinResultados.classList.add('d-none');
-        tabla.classList.remove('d-none');
+    sinResultados.classList.add('d-none');
+    tabla.classList.remove('d-none');
 
-        horarios.forEach(item => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
+    horarios.forEach(item => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
         <td><strong>${item.grado}${item.seccion}</strong></td>
         <td>${item.curso}</td>
         <td>${item.dia}</td>
         <td>${item.hora_inicio} - ${item.hora_fin}</td>
         <td>${item.salon}</td>
       `;
-            tbody.appendChild(row);
-        });
-    }
+      tbody.appendChild(row);
+    });
 
-    selectDocente.addEventListener('change', filtrar);
+    // Actualizar iconos de orden
+    document.querySelectorAll('.sortable').forEach(th => {
+      const icon = th.querySelector('.sort-icon');
+      if (th.dataset.sort === ordenActual.campo) {
+        icon.textContent = ordenActual.asc ? 'Up Arrow' : 'Down Arrow';
+      } else {
+        icon.textContent = '';
+      }
+    });
+  }
+
+  // Evento de ordenamiento
+  document.querySelectorAll('.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const campo = th.dataset.sort;
+      if (ordenActual.campo === campo) {
+        ordenActual.asc = !ordenActual.asc;
+      } else {
+        ordenActual.campo = campo;
+        ordenActual.asc = true;
+      }
+      filtrar();
+    });
+  });
+
+  // Evento de selección
+  selectDocente.addEventListener('change', () => {
+    ordenActual = { campo: 'dia', asc: true }; // Orden por defecto: día
+    filtrar();
+  });
 }
 
 // === INICIALIZACIÓN ===
